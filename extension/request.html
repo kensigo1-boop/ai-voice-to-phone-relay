@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-en="Call draft and booking | AI Voice-to-Phone Relay">予約の下書きと確定 ｜ AIからの呼び鈴</title>
+  <link rel="stylesheet" href="devices.css">
+  <link rel="stylesheet" href="request.css">
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 840 280" aria-hidden="true" focusable="false">
+<defs>
+ <linearGradient id="brandIllustrationBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6f3ee"/><stop offset="1" stop-color="#fff0d8"/></linearGradient>
+ <linearGradient id="brandIllustrationPhone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9fffb"/><stop offset="1" stop-color="#e7f4ef"/></linearGradient>
+</defs>
+<rect width="840" height="280" rx="32" fill="url(#brandIllustrationBg)"/>
+<circle cx="420" cy="140" r="115" fill="#fef6df"/>
+<circle cx="138" cy="140" r="94" fill="#d5eae2"/>
+<circle cx="700" cy="140" r="104" fill="#f8e7c6"/>
+<path d="M238 142h82m202 0h78" fill="none" stroke="#91bcb1" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/>
+<path d="m305 133 15 9-15 9m280-18 15 9-15 9" fill="none" stroke="#39867d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g>
+ <path d="M73 62h124q31 0 31 31v77q0 31-31 31h-58l-38 31v-31H73q-31 0-31-31V93q0-31 31-31" fill="#125956"/>
+ <path d="M83 132v18m18-32v46m18-58v70m18-47v24m18-57v90m18-70v50m18-33v16" stroke="#fff3df" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="208" cy="78" r="10" fill="#ffbf69"/>
+</g>
+<g>
+ <rect x="340" y="60" width="160" height="160" rx="39" fill="#125956"/>
+ <g transform="translate(340 60) scale(1.25)">
+  <path d="M64 25c-17 0-28 12-28 31v12c0 8-5 15-12 21h80c-7-6-12-13-12-21V56c0-19-11-31-28-31Z" fill="#fff3df"/>
+  <path d="M55 96h18a9 9 0 0 1-18 0Z" fill="#ffbf69"/>
+  <path d="M47 47c-2 12 14 28 26 26" fill="none" stroke="#125956" stroke-width="9" stroke-linecap="round"/>
+  <path d="M47 47l4-4m22 30 4-4" stroke="#125956" stroke-width="13" stroke-linecap="round"/>
+  <path d="M22 43a24 24 0 0 1 12-15m72 15a24 24 0 0 0-12-15" fill="none" stroke="#ffbf69" stroke-width="6" stroke-linecap="round"/>
+ </g>
+</g>
+<g>
+ <rect x="644" y="25" width="116" height="230" rx="25" fill="#125956"/>
+ <rect x="652" y="33" width="100" height="214" rx="19" fill="url(#brandIllustrationPhone)"/>
+ <path d="M680 43h44" stroke="#125956" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="702" cy="111" r="34" fill="#d2eae1"/>
+ <path d="M686 106c-2 10 12 24 22 22" fill="none" stroke="#125956" stroke-width="7" stroke-linecap="round"/>
+ <path d="M686 106l3-3m19 25 3-3" stroke="#125956" stroke-width="10" stroke-linecap="round"/>
+ <rect x="674" y="164" width="56" height="14" rx="7" fill="#91beb3"/>
+ <rect x="662" y="198" width="32" height="26" rx="13" fill="#e3a08c"/>
+ <rect x="710" y="198" width="32" height="26" rx="13" fill="#268177"/>
+ <path d="M778 91q17 17 0 34m13-44q26 26 0 54" fill="none" stroke="#d7904d" stroke-width="6" stroke-linecap="round"/>
+</g>
+</svg>
+    <p data-en="AI Voice-to-Phone Relay / Dedicated Chrome profile">AIからの呼び鈴　／　専用 Chrome</p>
+    <h1 data-en="Call draft and booking">予約の下書きと確定</h1>
+    <select id="language" aria-label="表示言語 / Language">
+      <option value="ja" lang="ja">日本語</option>
+      <option value="en" lang="en">English</option>
+    </select>
+  </header>
+  <section>
+    <fieldset id="editor" disabled>
+      <legend data-en="You or an AI with computer access can prepare a draft here. Saving it does not schedule a call or send a message.">本人やパソコン操作を許可された AI が入力できます。保存しても予約・送信・発信は行いません。</legend>
+      <div class="pair">
+        <label for="mode" data-en="AI to talk to">会話するAI</label>
+        <select id="mode" autocomplete="off" required>
+          <option value="" data-en="Select a service">選んでください</option>
+          <optgroup id="automaticGroup" label="通話予約">
+            <option value="dot">Dots</option>
+          </optgroup>
+          <optgroup id="experimentalGroup" label="試験機能">
+            <option value="muse-web" data-en="Muse (Web, experimental)">Muse（Web・試験中）</option>
+            <option value="chatgpt-web" data-en="ChatGPT (Web, experimental)">ChatGPT（Web・試験中）</option>
+          </optgroup>
+        </select>
+      </div>
+      <label for="instruction" data-en="Date, time and optional purpose">日時と目的（目的は任意）</label>
+      <textarea id="instruction" rows="2" maxlength="900" autocomplete="off" spellcheck="false" autocapitalize="off"
+        aria-describedby="example feedback" required></textarea>
+      <p id="example" data-en="Try “tomorrow at 7:30 am wake me up for work”. Enter just “tomorrow at 7:30 am” or YYYY-MM-DD HH:mm for a call without a chat message.">「明日7時に、出勤に間に合うよう起こしてね」のように入力します。「明日7時」「YYYY-MM-DD HH:mm」のように日時だけなら、チャットに送信せず通話します。</p>
+      <label class="tick" id="firstOption">
+        <input type="checkbox" id="aiFirst" checked autocomplete="off">
+        <span data-en="Ask the AI to speak first after you answer. Early words may be cut off or the AI may use its usual greeting.">応答後、AIに先に話すよう依頼する。冒頭が欠けたり、通常の挨拶になったりする場合があります。</span>
+      </label>
+      <p id="feedback" role="status"></p>
+    </fieldset>
+    <div role="status">
+      <h2 id="heading" tabindex="-1"></h2>
+      <p id="next"></p>
+    </div>
+    <dl id="preview" aria-live="polite" hidden>
+      <div><dt data-en="Service">サービス</dt><dd id="service"></dd></div>
+      <div><dt data-en="PC time">PCの現地日時</dt><dd><span id="when"></span><small id="zone"></small></dd></div>
+      <div><dt data-en="Purpose">目的</dt><dd id="purpose" dir="auto" translate="no"></dd></div>
+      <div><dt data-en="Who speaks first">第一声</dt><dd id="first"></dd></div>
+    </dl>
+    <p class="privacy" data-en="This profile keeps one draft, including its purpose, on this PC until a real booking or deletion. Applying it or scheduling practice keeps the draft. Avoid sensitive details.">下書きは目的文を含めて1件、このPCの拡張機能に保存します。反映・予行後も残り、実発信の予約確定か明示的な削除で消えます。機密情報は入力しないでください。</p>
+    <button type="button" id="save" data-en="Save draft" disabled>下書きを保存</button>
+    <div id="delegation" hidden>
+      <div class="pair">
+        <h2 data-en="Book with prior permission">事前許可で予約</h2>
+        <button id="refresh" type="button" class="secondary" data-en="Check permission again">許可を再確認</button>
+      </div>
+      <p id="availability" role="status"></p>
+      <div id="approval" hidden>
+        <strong id="operation"></strong>
+        <p id="limits"></p>
+        <p id="expiry"></p>
+        <div id="delivery" hidden>
+          <h3 data-en="Exact message to send at the scheduled time">予約時刻にチャットへ送る全文</h3>
+          <div id="envelope" dir="auto" translate="no"></div>
+        </div>
+        <label class="tick">
+          <input type="checkbox" id="ack" autocomplete="off" disabled>
+          <span data-en="The owner requested this booking. I checked the time and whether a chat message will be sent.">本人から今回の予約を依頼され、日時とチャット送信の有無を含めて内容を確認しました。</span>
+        </label>
+        <button id="commit" type="button" disabled>この内容で予約を確定</button>
+      </div>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <button type="button" id="discard" class="secondary" data-en="Discard this draft" hidden>この下書きを削除</button>
+  </section>
+  <footer>
+    <h2 data-en="To finish scheduling">予約を確定するには</h2>
+    <p data-en="The owner can apply the draft in the call panel. An AI with computer access may confirm here only when the owner has enabled delegation in advance and requested this booking.">本人が通話パネルで「下書きを反映」して予約できます。パソコン操作のできるAIは、本人の事前許可と今回の予約依頼がある場合に限り、この画面から確定できます。</p>
+  </footer>
+</main>
+<script type="module" src="request.js"></script>
+</body>
+</html>

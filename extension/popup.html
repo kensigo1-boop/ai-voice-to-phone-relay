@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-en="AI Voice-to-Phone Relay">AIからの呼び鈴</title>
+  <link rel="icon" href="phone32.png">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img class="brand-mark" src="phone48.png" alt="">
+    <img class="brand-illustration" src="relay-illustration.png" alt="">
+    <h1 data-en="AI Voice-to-Phone Relay">AIからの呼び鈴</h1>
+    <span class="brand-subtitle" data-en="AIからの呼び鈴">AI Voice-to-Phone Relay</span>
+    <select id="language" aria-label="表示言語 / Language">
+      <option value="ja" lang="ja">日本語</option>
+      <option value="en" lang="en">English</option>
+    </select>
+    <div id="status" role="status"><span id="phase">状態を確認中…</span><span id="badge"></span></div>
+  </header>
+
+  <main id="scroll">
+    <section id="progress" hidden>
+      <div class="line"><h2 id="jobTitle">今回の予約</h2><span id="attempt"></span></div>
+      <strong id="jobTime"></strong>
+      <p id="jobKind"></p>
+      <p id="jobRoute"></p>
+      <p id="jobOptions" class="hint"></p>
+      <p id="jobPurpose"></p>
+      <p id="jobOpening" role="status"></p>
+      <p id="signal"></p>
+      <p id="jobNote" role="status"></p>
+      <details id="jobTrace" hidden>
+        <summary id="traceSummary"></summary>
+        <p id="traceTiming" style="white-space:pre-line"></p>
+        <p id="traceRows"></p>
+        <p id="traceHint" class="hint"></p>
+        <button type="button" id="copyTrace" class="link" data-en="Copy mode, steps and elapsed times">実行方法・確認結果・経過時間だけコピー</button>
+        <p id="traceNotice" role="status" class="hint"></p>
+      </details>
+      <button id="edit" data-en="Edit schedule" hidden>予約を変更</button>
+    </section>
+    <fieldset id="settings" disabled>
+      <section id="draftArea" hidden>
+        <div class="line">
+          <button id="draftOpen" type="button" class="link" data-en="Draft with AI">AIと予約の下書き</button>
+          <span id="draftLabel" class="hint"></span>
+        </div>
+        <div id="draftBox" hidden>
+          <p id="draftSummary" role="status"></p>
+          <p id="draftHint" class="hint"></p>
+          <div id="draftControls" class="line">
+            <button id="draftApply" type="button" data-en="Apply draft">下書きを反映</button>
+            <button id="draftRemove" type="button" class="link" data-en="Delete draft">下書きを削除</button>
+          </div>
+        </div>
+      </section>
+      <section id="source">
+        <div class="pair">
+          <label><span data-en="AI to talk to">会話するAI</span>
+            <select id="mode">
+              <optgroup id="automaticGroup" label="通話予約">
+              <option value="dot">Dots</option>
+              </optgroup>
+              <optgroup id="experimentalGroup" label="試験機能">
+              <option value="muse-web" data-en="Muse (Web, experimental)">Muse（Web・試験中）</option>
+              <option value="chatgpt-web" data-en="ChatGPT (Web, experimental)">ChatGPT（Web・試験中）</option>
+              </optgroup>
+              <optgroup id="manualGroup" label="手動中継のみ・予約なし">
+              <option value="muse" data-en="Muse (manual relay)">Muse（手動中継）</option>
+              <option value="chatgpt" data-en="ChatGPT (manual relay)">ChatGPT（手動中継）</option>
+              <option value="other" data-en="Other AI (manual only)">その他のAI（手動のみ）</option>
+              </optgroup>
+            </select>
+          </label>
+          <label id="kind"><span data-en="Mode">動作</span>
+            <select id="action">
+              <option value="dry" data-en="Practice · No call">予行 ・ 発信なし</option>
+              <option value="live" data-en="Real call">電話をかける</option>
+            </select>
+          </label>
+          <div id="manualLabel" hidden><span data-en="Mode">動作</span><strong id="manualKind">手動で音声中継</strong></div>
+        </div>
+        <p class="hint" id="capability" role="status"></p>
+        <details id="names">
+          <summary id="nicknameCaption" dir="auto">呼び名を設定</summary>
+          <label for="nickname" id="nicknameLabel"></label>
+          <input id="nickname" type="text" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" aria-describedby="nicknameInfo nicknameIssue">
+          <p class="hint" id="nicknameInfo" data-en="For display in this profile only. Saved automatically. Leave blank to use the service name.">このプロフィールの画面表示専用です。自動保存され、空欄に戻すとサービス名だけを表示します。</p>
+          <p id="nicknameIssue" role="alert"></p>
+        </details>
+        <p class="hint" id="target"></p>
+        <div id="museWeb" class="help" hidden>
+          <button type="button" id="inspectMuse" aria-describedby="museProbeHint">操作欄を確認（通話・送信なし）</button>
+          <p class="hint" id="museProbeHint" data-en="Checks the controls on the selected tab only. Does not test ringing, speech or hangup.">対象タブのボタンと入力欄だけを調べます。着信・会話・終話は確認できません。</p>
+          <p id="museResult" role="status"></p>
+          <p class="hint" data-en="Web controls are experimental. Verify the service terms before sending or calling. If unsure, use manual relay.">Web の自動操作は試験中です。送信・通話前にサービスの利用条件を確認してください。不明な場合は手動中継を使えます。</p>
+        </div>
+        <details id="museLab" hidden>
+          <summary data-en="Simulation only · Offline Muse demo">模擬のみ・Museのオフライン試験</summary>
+          <button type="button" id="museSim" aria-describedby="museSimHint" data-en="Open Muse simulator">Muse の模擬試験を開く</button>
+          <p class="hint" id="museSimHint" data-en="Try scheduling a call and asking Muse to speak first in a separate offline tab. No calls or chat messages are sent. No microphone or Windows helper is needed.">別タブで予約や、Muse から先に話す流れをオフラインで試せます。発信・チャット送信はありません。マイクもWindows補助ツールも不要です。</p>
+        </details>
+        <p id="manualNote" class="help" data-en="Start and end both the AI conversation and the Linphone call yourself. Only audio from the selected tab is relayed." hidden>AIの通話とLinphoneの発信・終話はご自身で操作します。選んだタブの音声だけを今すぐ中継します。</p>
+      </section>
+
+      <section id="schedule">
+        <div class="line">
+          <label for="when"><span data-en="When">日時</span> <span class="hint" id="zone">PCの現地時間</span></label>
+          <div id="timing">
+            <label><input type="radio" name="timing" id="later" checked><span data-en="Schedule">予約</span></label>
+            <label><input type="radio" name="timing" id="now"><span data-en="Now">今すぐ</span></label>
+          </div>
+        </div>
+        <div id="dateRow" class="line">
+          <input type="datetime-local" id="when" required>
+          <button id="soon" data-en="In ~2 min">約2分後</button>
+        </div>
+      </section>
+
+      <section id="audio">
+        <div class="line">
+          <label for="sink" data-en="Virtual output">仮想出力</label>
+          <button id="setup" class="link" data-en="Audio setup">音声設定</button>
+          <button id="scan" class="link" data-en="Find devices">機器を探す</button>
+        </div>
+        <select id="sink" disabled><option value="">確認中…</option></select>
+        <p id="defaultNotice" class="help" role="status" hidden data-en="Chrome lists a virtual device as a default. If unexpected, check Windows sound settings.">Chrome の既定の入出力に仮想機器が見えます。意図しない場合は Windows のサウンド設定を確認してください。</p>
+        <div id="probeArea" class="help" hidden>
+          <p data-en="A separate tab checks microphone permission and output names. Opening it leaves your microphone off.">専用タブでマイクの許可と出力名を確認します。タブを開くだけではマイクは動きません。</p>
+          <button id="probe" data-en="Open audio device setup">音声機器の設定を開く</button>
+        </div>
+      </section>
+
+      <section id="pairing">
+        <div class="line">
+          <label for="token" data-en="Verify recipient">発信先の確認</label>
+          <button class="link" id="idToggle" aria-expanded="false" aria-controls="idArea" data-en="Setup &amp; extension ID">接続方法・拡張ID</button>
+        </div>
+        <div id="idArea" class="help" hidden>
+          <p data-en="Enter this ID in the Windows helper. Open your own card in Linphone Contacts, then find entries in the helper. History is for practice only. Connect and paste the new key here. Keep it private.">Windows補助ツールに下のIDを入力します。LinphoneのContactsで本人の詳細を開き、補助ツールで「候補を探す」を押します。履歴は予行専用です。接続後、解除キーをここに貼り付けます。キーは外部に共有しないでください。</p>
+          <div class="line">
+            <input readonly id="extensionId" aria-label="拡張機能ID / Extension ID">
+            <button id="copy" data-en="Copy">コピー</button>
+          </div>
+        </div>
+        <div class="line">
+          <input id="token" type="password" placeholder="補助ツールの解除キー" spellcheck="false" autocomplete="off" maxlength="128">
+          <button id="check">照合する</button>
+        </div>
+        <p class="hint" id="recipient" role="status">照合だけでは電話はかかりません。</p>
+      </section>
+
+      <section id="purposeSection">
+        <div class="line">
+          <label for="purpose"><span data-en="Call purpose">通話の目的</span> <span class="hint" data-en="Optional">任意</span></label>
+          <span class="hint" id="purposeCount">0 / 300</span>
+        </div>
+        <textarea rows="2" id="purpose" autocomplete="off" spellcheck="false" autocapitalize="off"
+          aria-describedby="purposeHint purposeCount" placeholder="例　7時に起こして、今日の予定を一緒に確認して。"></textarea>
+        <p id="purposeHint" class="hint"></p>
+        <div id="aiFirstArea" class="help" hidden>
+          <label class="tick">
+            <input id="aiFirst" type="checkbox" autocomplete="off" aria-describedby="aiFirstHint" disabled>
+            <span data-en="Ask the AI to speak first after you answer (experimental)">応答後にAIから先に話す（試験中）</span>
+          </label>
+          <p id="aiFirstHint" class="hint" data-en="The AI call starts after the phone connects. Early words may be cut off. The AI may use a default greeting or wait for you even if the message reaches chat. Voicemail also counts as an answer. Avoid private details.">応答後にAI通話を始めます。接続確認中に話し始めると冒頭が欠けることがあります。チャットに届いても通常の挨拶になったり、あなたの声を待ったりする場合があります。留守番電話も応答と判定します。個人情報は避けてください。</p>
+        </div>
+        <div id="previewArea" hidden>
+          <strong data-en="Message to be sent to the chat">チャットに送る内容</strong>
+          <div id="purposePreview" dir="auto" translate="no"></div>
+        </div>
+        <label class="tick help" id="purposeAgreement" hidden>
+          <input id="purposeConsent" type="checkbox" autocomplete="off">
+          <span id="purposeConsentText"></span>
+        </label>
+      </section>
+
+      <section id="callSettings">
+        <details id="advanced">
+          <summary><span data-en="Call settings">通話設定</span><span id="optionsSummary"></span></summary>
+          <div class="pair">
+            <label id="ringRow"><span data-en="Ring time (seconds)">呼び出し（秒）</span>
+              <input id="ring" type="number" min="15" max="90" step="1" value="45" required>
+            </label>
+            <label><span data-en="Talk limit (minutes)">会話の上限（分）</span>
+              <input id="minutes" type="number" min="1" max="30" step="1" value="5" required>
+            </label>
+          </div>
+          <label class="tick" id="retryRow"><input type="checkbox" id="retry"><span data-en="If unanswered, retry once after 60 seconds.">応答がないときだけ60秒後に1回かけ直す</span></label>
+          <p class="hint" id="range">呼び出しは15〜90秒。応答後の会話は1〜30分です。</p>
+        </details>
+      </section>
+      <section id="delegateArea">
+        <details id="delegateDetails">
+          <summary data-en="Delegate one booking to an AI">AIに1件任せる</summary>
+          <p id="grantScope"></p>
+          <p class="hint" data-en="Leave the AI tab and helper open with the PC awake. This does not verify who operates the request page. Only allow trusted access.">元のAIタブと補助ツールを開いたまま、PCを起動しておきます。下書き画面の操作者は識別できません。信頼できる相手だけに操作を許可してください。</p>
+          <label id="grantTick" class="tick"><input type="checkbox" id="grantConsent" autocomplete="off"><span id="grantTerms"></span></label>
+          <button id="grantAllow" disabled data-en="Enable one booking">この条件で1件だけ許可</button>
+          <button id="grantRevoke" hidden data-en="Revoke permission">許可を取り消す</button>
+        </details>
+      </section>
+      <p class="hint" id="notice"></p>
+      <div class="line" id="memoryRow">
+        <p id="recovery" class="hint" role="status"></p>
+        <button id="clearForm" class="link" data-en="Clear fields">入力をクリア</button>
+      </div>
+    </fieldset>
+  </main>
+
+  <footer>
+    <p id="message" role="alert" hidden></p>
+    <label class="tick" id="consent"><input id="confirm" type="checkbox" disabled><span id="consentText">設定を確認してから開始します。</span></label>
+    <div class="line" id="actions">
+      <button id="discard" hidden data-en="Discard changes">変更を破棄</button>
+      <button id="arm" disabled>予行を予約</button>
+    </div>
+    <button id="stop" hidden>予約・中継を停止</button>
+  </footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

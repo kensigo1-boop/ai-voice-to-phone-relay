@@ -1,0 +1,48 @@
+main { margin-block:clamp(12px,3vh,36px) }
+header { padding-block:16px }
+fieldset { margin:0; padding:0; min-width:0; border:0 }
+legend { width:100%; padding:0; font-weight:500 }
+label { font-weight:650 }
+.pair,.tick { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.pair { margin:18px 0 12px; justify-content:space-between }
+#mode,textarea { font:inherit; background:white; color:inherit; border:1px solid #9ab7b0; border-radius:9px; padding:7px 11px; max-width:100% }
+#mode { cursor:pointer }
+textarea { display:block; width:100%; margin-top:4px; resize:vertical; min-height:4em }
+:focus-visible { outline:3px solid #177ba5; outline-offset:3px }
+#example,legend,small { font-size:14px; color:#4b6265 }
+small { display:block; font-weight:500 }
+.tick { margin-top:14px; flex-wrap:nowrap; cursor:pointer }
+.tick input { accent-color:#086763; width:18px; height:18px; margin:0; flex:none }
+#feedback:empty,#heading:empty,#next:empty { display:none }
+#feedback,#error { background:#fff4e4; padding:9px 12px; margin-top:14px; color:#893a21; border-radius:9px }
+#preview { margin:15px 0 0 }
+#preview div { display:grid; grid-template-columns:minmax(6em,30%) 1fr; padding:9px 0; align-items:start }
+dt { color:#496663 }
+dd { max-width:none; min-width:0; overflow-wrap:anywhere; color:#123f3f }
+#purpose { white-space:pre-wrap }
+.privacy,#expiry,#availability { font-size:14px; color:#4b6265 }
+.privacy { margin-top:13px }
+#delegation { border-top:1px solid #d5e4de; margin-top:16px }
+#delegation .pair { margin:14px 0 8px }
+#delegation h2 { font-size:17px }
+#refresh { width:auto; font-size:14px; padding:7px 11px; margin:0 }
+#availability:empty { display:none }
+#approval { padding:14px 16px; border-radius:12px; background:#eaf6ef }
+#approval.live { background:#fff3e5 }
+#approval.live strong { color:#8b3f20 }
+#approval.live #commit:enabled { background:#a24221 }
+#approval.live #commit:hover:enabled { background:#853719 }
+#delivery h3 { font-size:15px; margin:14px 0 4px }
+#envelope { padding:10px 12px; font-size:15px; background:white; white-space:pre-wrap; overflow-wrap:anywhere; border-radius:8px }
+#error:empty { display:none }
+#preview dd { margin-left:0 }
+#preview dd small { text-align:inherit }
+#discard { font-size:14px }
+button { margin-top:15px; width:100% }
+button:disabled { opacity:1; color:#506c6a; background:#e4edeb }
+#heading { color:#09635b }
+@media (max-width:480px) {
+  #mode { width:100% }
+  #preview div { display:block }
+  dd { text-align:start }
+}

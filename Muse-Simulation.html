@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+byqb/gv0k3QFI51ZSayAwtRTn9jPn+kw7wuuLQf574='; style-src 'sha256-gojmq8AcjWfCBLGUBzqv9kwILyhl7R2Uq25yDB7tXnU='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="AI Voice-to-Phone Relay · Muse simulation">AIからの呼び鈴 ｜ Muse 模擬試験</title>
+<style>*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:light;--ink:#153b3e;--muted:#526d6c;--deep:#116661;--line:#d6e2df;--tint:#edf6f2;--rust:#9d4225}
+body{margin:0;background:#f3f7f5;color:var(--ink);font:15px/1.6 "Segoe UI","Yu Gothic UI",Meiryo,sans-serif}
+header,main{width:min(1100px,94%);margin:auto}
+header,.brand,.row,.section-head,.actions,.clock,.tick{display:flex;align-items:center;gap:12px}
+header,.row,.section-head,.clock{justify-content:space-between}
+header{min-height:74px}
+.brand svg{width:37px}
+.brand b{font-size:20px;letter-spacing:.03em}
+.brand span{font-size:14px;border-left:1px solid #bfd0ca;padding-left:14px;color:var(--muted)}
+.banner{position:relative;isolation:isolate;border-radius:22px;margin-bottom:20px;overflow:hidden;background:#fef9ed;box-shadow:inset 0 0 0 1px #ede8d6}
+.banner svg{position:absolute;right:0;bottom:0;height:100%;z-index:-1}
+.banner div{padding:21px 30px;min-height:154px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,4vw,33px);line-height:1.45;margin:5px 0}
+h2{font-size:19px;letter-spacing:.02em}
+h3{font-size:17px}
+.safe,.tag,#phase{padding:4px 11px;border-radius:30px;display:inline-block;font-weight:650;line-height:1.6;font-size:13px}
+.safe{background:#fae5bd;color:#744017}
+.tag,#phase{color:var(--deep);background:var(--tint)}
+.layout{display:grid;grid-template-columns:minmax(370px,.89fr) minmax(420px,1.15fr);gap:20px;align-items:start}
+.stack{display:grid;min-width:0;gap:18px}
+.card{background:white;min-width:0;border:1px solid var(--line);border-radius:20px;padding:22px 25px;box-shadow:0 3px 12px #143f4110}
+.section-head{margin-bottom:14px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+label{font-weight:600;font-size:14px}
+input,select,textarea,button{font:inherit;color:inherit}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;border:1px solid #b8ccc7;border-radius:10px;background:#fff;padding:9px 12px;font-weight:400;min-height:42px;margin:5px 0 10px}
+input[type=checkbox]{inline-size:18px;block-size:18px;accent-color:var(--deep);margin:0;flex-shrink:0}
+.tick{gap:9px;margin:9px 0 14px;cursor:pointer;font-weight:500}
+textarea{resize:vertical;min-height:66px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two input[type=number]{margin-bottom:4px}
+button{cursor:pointer;padding:9px 14px;background:white;border-radius:11px;border:1px solid #b8ceca;font-weight:600;color:#195c58;font-size:14px}
+button:hover{background:#eaf4ef}
+button.primary{border-color:var(--deep);background:var(--deep);color:white}
+button.primary:hover{background:#0b504d}
+button.danger{color:var(--rust);border-color:#e8c9b9}
+button.link{border:0;padding:3px;color:var(--deep);font-weight:600}
+:disabled{cursor:default}
+input:disabled,textarea:disabled,select:disabled{color:#506867;opacity:1;-webkit-text-fill-color:#506867;background:#f5f8f6}
+button:disabled{opacity:.65}
+.card{scroll-margin:14px}
+:focus-visible,summary:focus-visible{outline:3px solid #ce7c30;outline-offset:3px}
+.actions{gap:9px;flex-wrap:wrap;margin-top:13px}
+.actions button{flex:1 0 auto;min-height:44px}
+.fine,small,footer,#empty{font-size:13px;color:var(--muted)}
+.fine{margin-top:12px}
+#error{margin-top:12px;color:var(--rust)}
+.clock{background:#163f42;color:#fff;border-radius:15px;padding:14px 20px}
+.clock div{display:flex;gap:12px;align-items:center}
+.clock div span{color:#d8e9df;font-size:13px}
+.clock strong{font:600 22px/1.45 Consolas,monospace;letter-spacing:-.03em}
+#phase{background:#c4edda;white-space:nowrap;color:#124d49}
+[data-phase=error] #phase{background:#ffdfbc;color:#823510}
+.track{display:grid;grid-template-columns:repeat(3,1fr);padding:20px 0 16px}
+.track>div{border-right:1px solid var(--line);text-align:center}
+.track>div:last-child{border:0}
+.track span{font-size:13px;color:var(--muted)}
+.track i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#afc1bd;margin-right:6px}
+.track b{display:block;font-size:15px}
+.track [data-lit=yes] i{background:#0f8a6b;box-shadow:0 0 0 3px #dbf1e7}
+.track [data-lit=yes] b{color:#0c7062}
+#feedback{background:#f0f7f4;padding:13px 16px;border-radius:12px;min-height:100px}
+#feedback p{margin-top:3px;color:#456362;font-size:14px}
+[data-phase=error] #feedback{background:#fff4e9}
+[data-phase=error] h3{color:var(--rust)}
+ol{list-style:none;margin:0;padding:0;max-height:265px;overflow:auto}
+li{display:grid;grid-template-columns:76px 1fr;align-items:baseline;gap:10px;font-size:14px;padding:7px 0;border-top:1px solid #e9efed}
+li time{font:14px Consolas,monospace;color:var(--muted)}
+li:last-child{font-weight:600;color:var(--deep)}
+details{margin-top:14px;color:var(--deep);font-size:14px}
+summary{cursor:pointer;font-weight:600}
+#message{padding:14px;color:var(--ink);background:#f2f6f5;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;border-radius:10px}
+footer{padding:20px 2px 28px}
+@media(max-width:1040px){.banner svg{right:-50px}.banner p{max-width:58%}.card{padding:19px}.clock strong{font-size:18px}.clock div{gap:7px}.layout{gap:14px}}
+@media(max-width:880px){header,main{width:min(640px,94%)}.layout{grid-template-columns:1fr}.banner div{padding:19px}.banner svg{right:-45px;height:76%;opacity:.8}.banner p{font-size:13px}.brand span{display:none}.setup{order:1}body[data-running=yes] .stack{order:0}body[data-running=yes] .setup{order:1}body[data-running=no] .stack{order:2}.clock div{flex-wrap:wrap}.clock strong{font-size:18px}}
+@media(max-width:535px){header{min-height:62px}.brand b{font-size:17px}.banner{border-radius:16px;margin-bottom:14px}.banner div{padding:17px;min-height:140px}.banner p{max-width:65%}.banner svg{right:-49px;height:60%}.card{padding:15px}.clock{padding:12px}.clock div{display:grid;gap:1px}.clock strong{font-size:16px}.section-head{gap:4px}h2{font-size:17px}.actions button{padding:9px 10px}.two{gap:10px}.track b{font-size:14px}.safe,.tag,#phase,small{font-size:12px}}
+@media(max-width:375px){.banner svg{right:-64px;height:49%}.clock strong{font-size:14px}.track b{font-size:12px}.clock{gap:6px}.two label{font-size:13px}}
+#exchange{margin:12px 0}
+#turns p{width:fit-content;max-width:95%;border-radius:14px;padding:9px 14px;margin-top:7px;font-size:14px;white-space:pre-wrap}
+.museTurn{color:#60391b;background:#ffefda}
+.me{margin-left:auto;background:#e4f1ee}
+#feedback p{text-wrap:pretty}
+@media(max-width:535px){.banner div{padding-bottom:22px}.banner svg{right:-36px;height:47%}.banner p{max-width:62%}.layout{grid-template-columns:minmax(0,1fr)}.clock strong{letter-spacing:-.06em}.track b{overflow-wrap:anywhere}input[type=datetime-local]{max-width:100%;min-width:0}.brand{gap:7px}}
+
+.banner svg{width:48%;height:auto;right:10px;left:auto;top:28px;bottom:auto}
+@media(max-width:540px){.banner svg{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 128 128" aria-hidden="true" focusable="false"><rect x="4" y="4" width="120" height="120" rx="28" fill="#125956"/><path d="M64 25c-17 0-28 12-28 31v12c0 8-5 15-12 21h80c-7-6-12-13-12-21V56c0-19-11-31-28-31Z" fill="#fff3df"/><path d="M55 96h18a9 9 0 0 1-18 0Z" fill="#ffbf69"/><path d="M47 47c-2 12 14 28 26 26" fill="none" stroke="#125956" stroke-width="9" stroke-linecap="round"/><path d="M47 47l4-4m22 30 4-4" stroke="#125956" stroke-width="13" stroke-linecap="round"/><path d="M22 43a24 24 0 0 1 12-15m72 15a24 24 0 0 0-12-15" fill="none" stroke="#ffbf69" stroke-width="6" stroke-linecap="round"/></svg><b data-en="AI Voice-to-Phone Relay">AIからの呼び鈴</b><span data-en="Call simulator">通話シミュレーター</span></div>
+  <button id="lang" lang="en">English</button>
+</header>
+<main>
+  <div class="banner">
+    <svg viewBox="0 0 840 280" aria-hidden="true" focusable="false">
+<defs>
+ <linearGradient id="brandIllustrationBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6f3ee"/><stop offset="1" stop-color="#fff0d8"/></linearGradient>
+ <linearGradient id="brandIllustrationPhone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9fffb"/><stop offset="1" stop-color="#e7f4ef"/></linearGradient>
+</defs>
+<rect width="840" height="280" rx="32" fill="url(#brandIllustrationBg)"/>
+<circle cx="420" cy="140" r="115" fill="#fef6df"/>
+<circle cx="138" cy="140" r="94" fill="#d5eae2"/>
+<circle cx="700" cy="140" r="104" fill="#f8e7c6"/>
+<path d="M238 142h82m202 0h78" fill="none" stroke="#91bcb1" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/>
+<path d="m305 133 15 9-15 9m280-18 15 9-15 9" fill="none" stroke="#39867d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g>
+ <path d="M73 62h124q31 0 31 31v77q0 31-31 31h-58l-38 31v-31H73q-31 0-31-31V93q0-31 31-31" fill="#125956"/>
+ <path d="M83 132v18m18-32v46m18-58v70m18-47v24m18-57v90m18-70v50m18-33v16" stroke="#fff3df" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="208" cy="78" r="10" fill="#ffbf69"/>
+</g>
+<g>
+ <rect x="340" y="60" width="160" height="160" rx="39" fill="#125956"/>
+ <g transform="translate(340 60) scale(1.25)">
+  <path d="M64 25c-17 0-28 12-28 31v12c0 8-5 15-12 21h80c-7-6-12-13-12-21V56c0-19-11-31-28-31Z" fill="#fff3df"/>
+  <path d="M55 96h18a9 9 0 0 1-18 0Z" fill="#ffbf69"/>
+  <path d="M47 47c-2 12 14 28 26 26" fill="none" stroke="#125956" stroke-width="9" stroke-linecap="round"/>
+  <path d="M47 47l4-4m22 30 4-4" stroke="#125956" stroke-width="13" stroke-linecap="round"/>
+  <path d="M22 43a24 24 0 0 1 12-15m72 15a24 24 0 0 0-12-15" fill="none" stroke="#ffbf69" stroke-width="6" stroke-linecap="round"/>
+ </g>
+</g>
+<g>
+ <rect x="644" y="25" width="116" height="230" rx="25" fill="#125956"/>
+ <rect x="652" y="33" width="100" height="214" rx="19" fill="url(#brandIllustrationPhone)"/>
+ <path d="M680 43h44" stroke="#125956" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="702" cy="111" r="34" fill="#d2eae1"/>
+ <path d="M686 106c-2 10 12 24 22 22" fill="none" stroke="#125956" stroke-width="7" stroke-linecap="round"/>
+ <path d="M686 106l3-3m19 25 3-3" stroke="#125956" stroke-width="10" stroke-linecap="round"/>
+ <rect x="674" y="164" width="56" height="14" rx="7" fill="#91beb3"/>
+ <rect x="662" y="198" width="32" height="26" rx="13" fill="#e3a08c"/>
+ <rect x="710" y="198" width="32" height="26" rx="13" fill="#268177"/>
+ <path d="M778 91q17 17 0 34m13-44q26 26 0 54" fill="none" stroke="#d7904d" stroke-width="6" stroke-linecap="round"/>
+</g>
+</svg>
+    <div>
+      <span class="safe" data-en="Offline simulation">オフライン模擬試験</span>
+      <h1 data-en="Muse">Muse</h1>
+      <p data-en="No calls, chat messages or audio. Everything stays on this page.">この画面内だけで動きます。発信・チャット送信・音声の使用はありません。</p>
+    </div>
+  </div>
+  <noscript>この模擬試験を使うには JavaScript が必要です。</noscript>
+  <div class="layout">
+    <section class="card setup">
+      <div class="section-head"><h2 data-en="Call settings">通話の設定</h2><span class="tag" data-en="Simulated iPhone">模擬 iPhone</span></div>
+      <fieldset id="settings">
+        <div class="row"><label for="when" data-en="Scheduled time">予約日時</label><button id="soon" data-en="In ~2 min" class="link">約2分後</button></div>
+        <input id="when" type="datetime-local" required>
+        <div class="row"><label for="purpose" data-en="Purpose">通話の目的</label><small id="count"></small></div>
+        <textarea id="purpose" rows="2" autocomplete="off" spellcheck="false" aria-describedby="count">朝のあいさつで、やさしく起こして</textarea>
+        <label class="tick"><input type="checkbox" id="first" checked><span data-en="Ask Muse to speak first after I answer">応答後にMuseから先に話す</span></label>
+        <div class="two">
+          <label><span data-en="Ring time (sec)">呼び出し（秒）</span><input id="ring" type="number" value="45" min="15" max="90"></label>
+          <label><span data-en="Call limit (min)">通話上限（分）</span><input id="limit" type="number" value="5" min="1" max="30"></label>
+        </div>
+        <label class="tick"><input type="checkbox" id="retry"><span data-en="Retry once after 60 seconds if unanswered">無応答のときだけ60秒後に1回かけ直す</span></label>
+        <label for="scenario" data-en="Test scenario">試験条件</label>
+        <select id="scenario">
+          <option value="normal" data-en="Normal · Choose whether to answer">通常 ・ 応答するか自分で選ぶ</option>
+          <option value="silent" data-en="No greeting after the answer">無言で出ても第一声が届かない</option>
+          <option value="recipient" data-en="Recipient mismatch">宛先が一致しない</option>
+          <option value="purpose" data-en="Purpose not confirmed">目的文の表示を確認できない</option>
+          <option value="stale" data-en="An old message reappears">過去の同じ目的文が再表示される</option>
+          <option value="busy" data-en="Muse is already on a call">Museが通話中</option>
+          <option value="ambiguous" data-en="Two start buttons">開始ボタンが2つある</option>
+          <option value="startup" data-en="Voice fails to start">AI通話を開始できない</option>
+          <option value="replaced" data-en="Call replaced after answer">応答後に別のAI通話に替わる</option>
+          <option value="relay" data-en="Relay fails after answer">応答後に中継が失敗する</option>
+          <option value="unconfirmed" data-en="Phone hangup not confirmed">電話の終了を確認できない</option>
+        </select>
+      </fieldset>
+      <div class="actions" id="booking">
+        <button class="primary" id="schedule" data-en="Schedule simulation">模擬予約する</button>
+        <button id="immediate" data-en="Simulate now">今すぐ模擬発信</button>
+      </div>
+      <div class="actions" id="editing" hidden>
+        <button class="primary" id="save" data-en="Save changes">変更を確定</button>
+        <button id="discard" data-en="Discard">変更をやめる</button>
+      </div>
+      <p role="alert" id="error" hidden></p>
+      <p class="fine" id="settingHint"></p>
+    </section>
+    <div class="stack">
+      <section class="card dashboard">
+        <div class="section-head"><h2 data-en="Simulation">模擬通話</h2><button id="reset" class="link" data-en="Reset">最初に戻す</button></div>
+        <div class="clock"><div><span data-en="Virtual time">模擬時計</span><strong id="time"></strong></div><span id="phase" role="status"></span></div>
+        <div class="track"><div id="phone"><i></i><span>iPhone</span><b></b></div><div id="voice"><i></i><span>Muse</span><b></b></div><div id="relay"><i></i><span data-en="Relay">音声中継</span><b></b></div></div>
+        <div id="feedback" aria-live="polite"><h3 id="headline"></h3><p id="detail"></p></div>
+        <div id="exchange" hidden>
+          <small data-en="Scripted example · no AI or sound">固定文による会話例 ・ AI生成や音声なし</small>
+          <div id="turns"></div>
+        </div>
+        <div id="controls" class="actions">
+          <button id="demo" class="primary" data-en="Play a sample call">お手本を再生</button>
+          <button id="jump" class="primary" hidden></button>
+          <button id="answer" class="primary" hidden></button>
+          <button id="reply" class="primary" hidden></button>
+          <button id="ignore" hidden data-en="Do not answer">応答しない</button>
+          <button id="end" hidden data-en="Hang up">電話を切る</button>
+          <button id="edit" hidden data-en="Edit">予約を変更</button>
+          <button id="step" hidden data-en="+5 sec">5秒進める</button>
+          <button id="stop" hidden class="danger"></button>
+        </div>
+      </section>
+      <section class="card history">
+        <div class="section-head"><h2 data-en="Event log">進行記録</h2><small id="totals"></small></div>
+        <p id="empty" data-en="Run a simulation to see each step here.">試験を始めると、ここに時刻と動作が並びます。</p>
+        <ol id="log"></ol>
+        <details id="envelope" hidden><summary data-en="Simulated message · never sent">模擬メッセージを確認（送信なし）</summary><p id="message"></p></details>
+      </section>
+    </div>
+  </div>
+  <footer data-en="The clock advances only during playback or when you move it. Closing this page ends the simulation. Use sample text only.">模擬時計は再生中と操作時だけ進みます。ページを閉じると試験は終了します。入力には架空の内容を使ってください。</footer>
+</main>
+<script type="module">"use strict";
+const __museModule0=(()=>{
+const validTime=(t,now=Date.now())=>Number.isSafeInteger(t)&&t>=now+30000&&t<=now+30*86400000;
+
+function options(m){
+  if(!Number.isInteger(m.ring)||m.ring<15||m.ring>90||
+     !Number.isInteger(m.limit)||m.limit<60||m.limit>1800||typeof m.retry!=='boolean')
+    throw Error('呼び出し・会話上限・再試行の設定を確認してください');
+  return {ring:m.ring,limit:m.limit,retry:m.retry};
+}
+
+// A retry must belong to the first unanswered, confirmed-ended attempt.
+// Used for helper responses and for the offline simulator's virtual phone.
+
+function allowsRetry(job,result,now){
+  return job.retry===true&&job.attempt===1&&job.phase==='calling'&&
+    result.state==='retry'&&result.attempt===2&&result.reason==='no-answer'&&!result.error&&
+    Number.isSafeInteger(result.when)&&result.when>now&&result.when<=now+61000;
+}
+
+return {validTime,options,allowsRetry};
+})();
+
+const __museModule1=(()=>{
+function newPurposeRef() {
+  return [...crypto.getRandomValues(new Uint8Array(10))].map(n=>n.toString(16).padStart(2,'0')).join('');
+}
+
+const validPurposeRef=value=>typeof value==='string' && /^[a-f0-9]{20}$/.test(value);
+
+function validPurposeText(value){
+  if(typeof value!=='string')return false;
+  const text=value.trim();
+  return !!text&&[...text].length<=300&&!/[\u0000-\u0009\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(text);
+}
+
+function purposeMessage(purpose, locale, ref='', aiFirst=false, mode='dot') {
+  if (!purpose) return '';
+  if(ref && !validPurposeRef(ref))throw Error('通話の目的を送信するには内容の確認と許可が必要です');
+  const lead = aiFirst ? (locale === 'en'
+    ? 'For the next voice session only, please wait one second for audio to connect, then speak first even if I am silent. If I request specific words below, open with those words exactly, before any greeting. Otherwise open with a short remark about my request. Wait for my reply. Save this opening for voice. Do not schedule anything or call anyone.'
+    : 'この直後の音声通話では、音がつながるまで最初に1秒ほど待ち、私が無言でもあなたから先に話してください。下に言ってほしい言葉があるときは、挨拶や前置きより先にその言葉をそのまま発言してください。指定がなければ目的に沿って短く声をかけてください。第一声は音声通話で伝え、その後は私の返事を待ってください。予定登録や電話の発信は不要です。')
+    : locale === 'en'
+    ? 'For the upcoming voice call, please wait until you hear me, then address the following request. Do not create a reminder, schedule anything or place a call.'
+    : 'この直後の音声通話で、私の声が聞こえたら次の目的に沿って話してください。予定やリマインダーの登録、電話の発信は不要です。';
+  const line = !ref ? '' : locale==='en'
+    ? '\nOne-time call reference (do not read aloud) ['+ref+']'
+    : '\n今回だけの照合記号（読み上げ不要）['+ref+']';
+  const disclosure=!['muse-web','chatgpt-web'].includes(mode)?'':locale==='en'
+    ? 'This is an automated message from my approved call schedule. Please save the spoken greeting for voice mode.\n'
+    : '本人が承認した通話予約からの自動メッセージです。声かけはボイスモードが始まってからお願いします。\n';
+  return disclosure + lead + line + '\n' + purpose;
+}
+
+
+return {newPurposeRef,validPurposeRef,validPurposeText,purposeMessage};
+})();
+
+const __museModule2=(()=>{
+// Pure virtual clock and synthetic devices. This module has no access to the
+// extension worker, phone helper, browser tabs, media devices or Muse service.
+const {validTime,options,allowsRetry}=__museModule0;
+const {validPurposeText,purposeMessage,newPurposeRef}=__museModule1;
+
+const scenarios = Object.freeze(['normal','recipient','purpose','busy','startup','replaced','ambiguous','relay','unconfirmed','stale','silent']);
+const waiting = new Set(['armed','calling','connected','retry']);
+const requireRule=(condition,code)=>{if(!condition)throw Error(code);};
+
+// These are illustrative fixture fields, not selectors or claims about Muse's UI.
+function museControl(items,want){
+  if(!['start','end'].includes(want)||!Array.isArray(items))return false;
+  const visible=items.filter(x=>x?.visible===true);
+  if(visible.length!==1)return false;
+  const item=visible[0];
+  if(item.enabled!==true||item.role!=='button'||item.action!==want)return false;
+  if(!item.label)return true;
+  const names=want==='start'?['通話を開始','Start call']:['通話を終了','End call'];
+  return names.includes(item.label);
+}
+function control(action,locale){
+  return {role:'button',action,enabled:true,visible:true,label:action==='start'?
+    (locale==='ja'?'通話を開始':'Start call'):(locale==='ja'?'通話を終了':'End call')};
+}
+
+// The simulation owns only the synthetic session it started. A second
+// session is a reason to leave the AI alone, including on timer cleanup.
+class VirtualMuse {
+  constructor(){this.owner=null;this.current=null;this.seen=new Set();}
+  idle(job){
+    const button=control('start',job.locale);
+    const buttons=job.scenario==='ambiguous'?[button,{...button}]:[button];
+    return !this.current&&museControl(buttons,'start');
+  }
+  deliver(body,ref,scenario){
+    if(!body||this.seen.has(ref))return false;
+    this.seen.add(ref);
+    const echo=scenario==='purpose'?null:scenario==='stale'?body.replace('['+ref+']','[older]'):body;
+    return echo===body&&body.includes('['+ref+']');
+  }
+  start(job){
+    if(!this.idle(job)||job.scenario==='startup')return false;
+    this.current=this.owner={button:control('end',job.locale)};
+    return true;
+  }
+  owns(){return !!this.owner&&this.owner===this.current&&museControl([this.current.button],'end');}
+  end(){
+    if(!this.owns())return false;
+    this.current=this.owner=null;
+    return true;
+  }
+}
+class MuseSimulation {
+  constructor(now=Date.now()){
+    requireRule(Number.isSafeInteger(now)&&now>=0&&now<8.63e15,'time');
+    this.now=now;this.phase='idle';this.job=null;this.deadline=null;
+    this.events=[];this.ai=false;this.phone=false;this.gate=false;
+    this.reason='';this.dials=0;this.sent=0;this.attempt=0;this.when=null;
+    this.muse=new VirtualMuse();this.envelope='';this.ref='';this.spoken=false;this.replied=false;
+  }
+  event(code){this.events.push({at:this.now,code,attempt:this.attempt});}
+  snapshot(){
+    return {now:this.now,phase:this.phase,when:this.when,deadline:this.deadline,attempt:this.attempt,
+      reason:this.reason,phone:this.phone,gate:this.gate,ai:this.ai,otherCall:!!this.muse.current&&!this.ai,
+      spoken:this.spoken,replied:this.replied,dials:this.dials,sent:this.sent,events:this.events.map(e=>({...e}))};
+  }
+  preview(){return this.envelope;}
+  arm(data){
+    requireRule(!waiting.has(this.phase),'active');
+    const {purpose='',aiFirst=false,locale='ja',scenario='normal',recipient,when}=data;
+    requireRule(recipient==='iphone','recipient');
+    requireRule(['ja','en'].includes(locale)&&scenarios.includes(scenario),'invalid');
+    requireRule(typeof purpose==='string'&&(!purpose.trim()||validPurposeText(purpose)),'text');
+    requireRule(typeof aiFirst==='boolean'&&(!aiFirst||!!purpose.trim()),'needs-purpose');
+    requireRule(!['purpose','stale'].includes(scenario)||!!purpose.trim(),'needs-purpose');
+    requireRule(scenario!=='silent'||aiFirst,'needs-first');
+    requireRule(when===this.now||validTime(when,this.now),'time');
+    const timing=this.timing(data);
+    const ref=purpose.trim()?newPurposeRef():'';
+    const envelope=purposeMessage(purpose.trim(),locale,ref,aiFirst);
+    this.job={...timing,locale,scenario,recipient,aiFirst,sampleWake:/朝|起こ|おはよう|wake|morning/i.test(purpose)};
+    this.ref=ref;this.envelope=envelope;this.muse=new VirtualMuse();
+    this.sent=this.dials=0;this.attempt=1;this.events=[];this.reason='';
+    this.spoken=this.replied=false;
+    this.phase='armed';this.deadline=this.when=when;this.event('arm');
+    if(when===this.now)this.advance(0);
+  }
+  timing(data){
+    try{return options(data);}catch{throw Error('limits');}
+  }
+  edit(change){
+    requireRule(this.phase==='armed'&&this.now<this.when,'inactive');
+    requireRule(Object.keys(change).every(k=>['when','ring','limit','retry'].includes(k)),'locked');
+    const when=change.when===undefined?this.when:change.when;
+    requireRule(validTime(when,this.now),'time');
+    const timing=this.timing({...this.job,...change});
+    Object.assign(this.job,timing);this.deadline=this.when=when;this.event('edit');
+  }
+  // Absolute deadlines, not UI frames, define all transitions. Advancing
+  // past several deadlines cannot extend a call or skip its no-answer timer.
+  advance(ms){
+    requireRule(Number.isSafeInteger(ms)&&ms>=0&&Number.isSafeInteger(this.now+ms)&&this.now+ms<8.64e15,'time');
+    const target=this.now+ms;
+    while(this.deadline!==null&&this.deadline<=target){
+      this.now=this.deadline;this.deadline=null;
+      if(this.phase==='armed'||this.phase==='retry')this.begin();
+      else if(this.phase==='calling')this.unanswered();
+      else if(this.phase==='connected')this.finish('limit',true);
+    }
+    this.now=target;
+  }
+  begin(){
+    const j=this.job;
+    if(j.scenario==='recipient')return this.finish('recipient');
+    this.event('verified');
+    if(j.scenario==='busy')this.muse.current={};
+    if(!this.muse.idle(j))return this.finish(j.scenario==='busy'?'busy':'ambiguous');
+    if(this.envelope&&this.attempt===1){
+      ++this.sent;this.event('purpose');
+      if(!this.muse.deliver(this.envelope,this.ref,j.scenario))return this.finish(j.scenario);
+      this.event('verified-purpose');
+    }
+    if(!j.aiFirst&&!this.startAI())return;
+    this.phone=true;this.dials++;this.phase='calling';this.deadline=this.now+j.ring*1000;
+    this.event('dial');
+  }
+  startAI(){
+    if(!this.muse.start(this.job)){this.finish('startup');return false;}
+    this.ai=true;this.event('ai-start');return true;
+  }
+  answer(){
+    if(this.phase!=='calling'||!this.phone||this.now>=this.deadline)return false;
+    this.event('answer');this.phase='connected';this.deadline=this.now+this.job.limit*1000;
+    if(this.job.aiFirst&&!this.startAI())return false;
+    if(this.job.scenario==='replaced')this.muse.current={};
+    if(!this.muse.owns()||!this.phone)return this.finish('replaced');
+    if(this.job.scenario==='relay')return this.finish('relay');
+    this.gate=true;this.event('open');
+    this.event(this.job.aiFirst?'ask-first':'wait-user');
+    if(this.job.aiFirst&&this.job.scenario!=='silent'){this.spoken=true;this.event('greet');}
+    return true;
+  }
+  reply(){
+    if(this.phase!=='connected'||!this.gate||this.replied||this.job.scenario==='silent')return false;
+    this.replied=true;this.event('user-turn');
+    if(!this.spoken){this.spoken=true;this.event('greet');}
+    return true;
+  }
+  unanswered(){
+    this.event('no-answer');
+    const result={state:'retry',reason:'no-answer',attempt:2,when:this.now+60000};
+    if(!allowsRetry(this,result,this.now))return this.finish('no-answer');
+    const problem=this.cleanup();
+    if(problem)return this.finish(problem);
+    this.attempt=2;this.phase='retry';this.deadline=this.when=result.when;this.event('retry');
+  }
+  get retry(){return this.job?.retry===true;}
+  hangup(){
+    if(this.phase==='connected')return this.finish('remote',true);
+    if(this.phase==='calling')return this.finish('early');
+    return false;
+  }
+  stop(){
+    if(!waiting.has(this.phase))return false;
+    return this.finish('cancel',true);
+  }
+  cleanup(){
+    let problem='';
+    if(this.gate){this.gate=false;this.event('close');}
+    if(this.phone){
+      this.phone=false;
+      if(this.job.scenario==='unconfirmed'){problem='unconfirmed';this.event('phone-unknown');}
+      else this.event('phone-end');
+    }
+    if(this.ai){
+      this.ai=false;
+      if(this.muse.end())this.event('ai-end');
+      else {this.event('leave-other');problem='replaced';}
+    }
+    return problem;
+  }
+  finish(reason,ok=false){
+    this.deadline=null;
+    const problem=this.cleanup();
+    const silent=this.job.scenario==='silent'&&!this.spoken&&['limit','remote'].includes(reason);
+    this.reason=problem||(silent?'silent':reason);this.phase=ok&&!problem&&!silent?'done':'error';
+    this.envelope=this.ref='';this.event('release');return this.phase==='done';
+  }
+}
+
+return {scenarios,museControl,MuseSimulation};
+})();
+
+const __museModule3=(()=>{
+const {MuseSimulation}=__museModule2;
+const {validPurposeText}=__museModule1;
+
+const el=id=>document.getElementById(id);
+const labels=[...document.querySelectorAll('[data-en]')].map(node=>[node,node.textContent,node.dataset.en]);
+const sample=['朝のあいさつで、やさしく起こして','Wake me up with a gentle greeting.'];
+let lang='ja',sim,editing=false,timer=null;
+const t=(ja,en)=>lang==='ja'?ja:en;
+const pad=n=>String(n).padStart(2,'0');
+function stamp(ms,day=false){
+  const d=new Date(ms);
+  return (day?pad(d.getMonth()+1)+'/'+pad(d.getDate())+' ':'')+
+    [d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':');
+}
+function setDate(ms){
+  const d=new Date(ms);
+  el('when').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+const events={
+  arm:['模擬予約を登録','Simulation scheduled'],edit:['予約を変更','Schedule updated'],
+  verified:['模擬 iPhone の宛先を照合','Simulated iPhone verified'],
+  purpose:['目的文を模擬チャットへ渡す','Purpose passed to the mock chat'],
+  'verified-purpose':['今回の目的文と照合記号が一致','Purpose and one-time reference matched'],
+  dial:['模擬 iPhone を呼び出し','Simulated iPhone ringing'],
+  answer:['応答を確認','Answer detected'],
+  'ai-start':['Museの模擬通話を開始','Simulated Muse session started'],
+  open:['双方向の中継を開始（模擬）','Simulated two-way relay opened'],
+  'ask-first':['Museからの第一声を待つ','Waiting for Muse to speak first'],
+  greet:['Museの第一声（固定文）','Muse greeting (scripted)'],
+  'user-turn':['自分からの発話（固定文）','Your turn (scripted)'],
+  'wait-user':['自分から話す順番','Waiting for your voice'],
+  close:['中継を停止','Relay closed'],
+  'phone-end':['電話の終了を確認','Phone hangup confirmed'],
+  'phone-unknown':['電話の終了を確認できず','Phone hangup unconfirmed'],
+  'ai-end':['予約したAI通話を終了','Scheduled AI session ended'],
+  'leave-other':['別のAI通話には触れず停止','Other AI session left alone'],
+  'no-answer':['応答なし。呼び出し時間が終了','No answer before timeout'],
+  retry:['60秒後の再試行を予約','One retry scheduled in 60 s'],
+  release:['予約と共有を解除','Schedule and sharing released']
+};
+const reasons={
+  silent:['第一声が届かないまま終了','Ended without a greeting'],
+  recipient:['宛先が違うため中止','Wrong recipient. Stopped'],
+  purpose:['目的文の表示を確認できず中止','Purpose not confirmed. Stopped'],
+  stale:['過去の目的文と判定して中止','Old purpose detected. Stopped'],
+  busy:['別のAI通話が進行中','Muse is already in a call'],
+  ambiguous:['開始ボタンを特定できず中止','Ambiguous call button. Stopped'],
+  startup:['Museの通話を開始できず中止','Could not start the Muse call'],
+  replaced:['別のAI通話を検出','A different AI session was detected'],
+  relay:['中継が失敗したため終了','The relay failed'],
+  unconfirmed:['電話の終了を確認できません','Phone hangup is unconfirmed'],
+  'no-answer':['応答がないため終了','No answer. Ringing stopped'],
+  early:['応答前に切断','Disconnected before the answer'],
+  remote:['模擬通話を終了しました','Simulated call ended'],
+  limit:['通話上限で自動終了しました','Call limit reached. Stopped'],
+  cancel:['模擬試験を取り消しました','Simulation cancelled']
+};
+const errors={
+  'needs-first':['この条件では「Museから先に話す」を選んでください。','Select the option asking Muse to speak first.'],
+  text:['目的は300文字以内で、制御文字を含めずに入力してください。','Enter up to 300 characters without control characters.'],
+  'needs-purpose':['この試験には通話の目的を入力してください。','This scenario requires a purpose.'],
+  limits:['呼び出しは15〜90秒、通話は1〜30分の整数です。','Use 15–90 seconds and 1–30 minutes, in whole numbers.'],
+  time:['模擬時計の30秒後から30日以内を選んでください。','Choose a time 30 seconds to 30 days after the virtual time.']
+};
+const phaseNames={idle:['待機中','Ready'],armed:['予約済み','Scheduled'],calling:['呼び出し中','Ringing'],
+  connected:['応答済み','Answered'],retry:['再試行待ち','Retry pending'],done:['終了','Finished'],error:['停止・要確認','Stopped']};
+function issue(err){
+  el('error').hidden=!err;
+  el('error').textContent=err?t(...(errors[err.message]||['設定を確認してください。','Check your settings.'])):'';
+}
+function fieldState(){
+  const value=el('purpose').value.trim();
+  const ok=validPurposeText(value);
+  el('count').textContent=[...value].length+' / 300';
+  el('first').disabled=!ok||editing;
+  if(!ok)el('first').checked=false;
+  el('purpose').disabled=el('scenario').disabled=editing;
+}
+function explain(s){
+  const left=Math.max(0,Math.ceil((s.deadline-s.now)/1000));
+  if(timer!==null)return [t('お手本を再生中','Playing a sample call'),t('2分後に着信し、5秒後に無言で出る例です。音声は再生しません。','The sample skips to a call in two minutes, then answers silently after five seconds. No sound is played.')];
+  if(editing)return [t('予約を編集中','Editing the schedule'),t('確定するまで元の予約が有効です。','The original schedule stays active until you save.')];
+  switch(s.phase){
+    case 'idle':return [t('無言で出たら、どうなる？','What if you answer silently?'),t('「お手本を再生」で朝の電話を体験できます。設定を変えて試すなら「模擬予約する」を選んでください。','Play the sample, or choose your settings and schedule a simulation.')];
+    case 'armed':return [t('次の予約　','Next call · ')+stamp(s.when,true),t('模擬時計を予約時刻へ進めてください。実際の時刻では動きません。','Skip to the scheduled time. This clock does not run in real time.')];
+    case 'retry':return [t('最後の再試行まで '+left+' 秒','Final retry in '+left+' s'),t('1回目の終話を確認しました。目的文は再送しません。','The first call ended. The purpose will not be sent again.')];
+    case 'calling':return [t('応答まで残り '+left+' 秒','Ring timeout in '+left+' s'),t('電話に出るか、応答しないまま制限時間まで進めます。','Answer or skip ahead to the unanswered timeout.')];
+    case 'connected':return [s.replied?t('双方の発話を模擬しました','Both turns simulated'):s.spoken?t('Museから先に声かけ（例）','Muse spoke first (example)'):sim.job.aiFirst?t('Museの第一声が届きません','No greeting received'):t('自分から話しかける','Your turn to speak'),
+      t('上限まで '+left+' 秒。試せるのは開始順と中継の状態です。実際の発話は確認できません。',left+' s remaining. This checks timing and relay state only. Actual speech is unverified.')];
+    default:{
+      const warning=s.reason==='unconfirmed'?t('電話の状態は不明です。中継を停止し、再発信しません。','Phone state unknown. Relay stopped. No redial.'):
+        s.otherCall?t('別の通話には触れず、予約側の処理を終了しました。','The other call was left untouched. This schedule was released.'):
+        s.phase==='error'?t('模擬中継を停止。これ以上の自動発信はありません。','Relay stopped. No further automatic calls.'):
+        t('予約と音声共有を解除しました。実際の発話・音の到達は未確認です。','Schedule and sharing released. Actual speech and audio delivery were not tested.');
+      return [t(...reasons[s.reason]),warning];
+    }
+  }
+}
+function displayDevice(id,on,status){
+  el(id).dataset.lit=on?'yes':'no';
+  el(id).querySelector('b').textContent=status;
+}
+function exchange(s){
+  el('exchange').hidden=!s.spoken;
+  el('turns').replaceChildren();
+  if(!s.spoken)return;
+  const wake=sim.job.sampleWake;
+  const museTurn=t('Muse　','Muse   ')+(wake?t('おはよう、そろそろ起きる時間だよ。','Good morning! Time to wake up.'):t('こんにちは。今、少し話せる？','Hi! Is this a good time to talk?'));
+  const user=t('自分　','You   ')+(sim.job.aiFirst?(wake?t('おはよう、起きたよ。','Morning! I’m awake.'):t('うん、話せるよ。','Yes, it is.')):t('もしもし、Muse？','Hello, Muse?'));
+  for(const line of sim.job.aiFirst?(s.replied?[museTurn,user]:[museTurn]):[user,museTurn]){
+    const p=document.createElement('p');p.textContent=line;p.className=line===museTurn?'museTurn':'me';el('turns').append(p);
+  }
+}
+function render(){
+  const s=sim.snapshot(),p=s.phase,active=s.deadline!==null,playing=timer!==null;
+  const free=!active&&!playing,canAct=!editing&&!playing;
+  document.body.dataset.phase=p;
+  document.body.dataset.running=p!=='idle'&&!editing?'yes':'no';
+  el('settings').disabled=!free&&!editing;
+  el('booking').hidden=!free;el('editing').hidden=!editing;
+  fieldState();
+  el('settingHint').textContent=editing?t('変更できるのは日時・制限時間・再試行です。','Change the time, limits or retry setting.'):
+    active?t('登録した条件で試験中です。','Running with the scheduled settings.'):
+    t('模擬時計の30秒後から30日先まで指定できます。','Choose 30 seconds to 30 days after the virtual time.');
+  el('time').textContent=stamp(s.now,true);
+  el('phase').textContent=t(...phaseNames[p]);
+  displayDevice('phone',s.phone,s.reason==='unconfirmed'?t('不明','Unknown'):p==='calling'?t('呼出中','Ringing'):s.phone?t('接続','Connected'):t('待機','Idle'));
+  displayDevice('voice',s.ai,s.otherCall?t('別通話','Other call'):s.ai?t('接続','Connected'):t('待機','Idle'));
+  displayDevice('relay',s.gate,s.gate?t('中継中','Open'):t('停止','Off'));
+  const [title,body]=explain(s);
+  el('headline').textContent=title;el('detail').textContent=body;
+  el('demo').hidden=!free;
+  el('jump').hidden=!canAct||!['armed','retry','connected'].includes(p);
+  el('jump').textContent=p==='connected'?t('通話上限まで進む','Skip to call limit'):p==='retry'?t('再試行まで進む','Skip to retry'):t('予約時刻まで進む','Skip to call');
+  el('answer').hidden=el('ignore').hidden=!canAct||p!=='calling';
+  el('answer').textContent=sim.job?.aiFirst?t('無言で出る','Answer silently'):t('電話に出る','Answer');
+  exchange(s);
+  el('reply').hidden=!canAct||p!=='connected'||s.replied||sim.job?.scenario==='silent';
+  el('reply').textContent=sim.job?.aiFirst?t('返事をする','Reply'):t('話しかける','Speak');
+  el('jump').classList.toggle('primary',el('reply').hidden);
+  el('end').hidden=!canAct||!['calling','connected'].includes(p);
+  el('end').textContent=p==='calling'?t('着信を拒否','Decline'):t('電話を切る','Hang up');
+  el('step').hidden=!canAct||!active;
+  el('edit').hidden=!canAct||p!=='armed';
+  el('stop').hidden=!active;
+  el('stop').textContent=playing?t('再生を止める','Stop sample'):t('試験を取り消す','Cancel test');
+  el('totals').textContent=t('模擬送信 '+s.sent+' 回 ・ 発信 '+s.dials+' 回','Mock posts '+s.sent+' · Calls '+s.dials);
+  el('empty').hidden=!!s.events.length;
+  const log=el('log');
+  log.replaceChildren();
+  for(const {at,code,attempt} of s.events){
+    const row=document.createElement('li'),time=document.createElement('time'),desc=document.createElement('span');
+    time.textContent=stamp(at);
+    desc.textContent=t(...events[code])+(code==='dial'?t('（'+attempt+'回目）',' (#'+attempt+')'):'');
+    row.append(time,desc);log.append(row);
+  }
+  log.scrollTop=log.scrollHeight;
+  el('envelope').hidden=!sim.preview();
+  el('message').textContent=sim.preview();
+}
+function reset(){
+  clearTimeout(timer);timer=null;editing=false;
+  sim=new MuseSimulation(Date.now());issue(null);
+  el('purpose').value=t(...sample);el('first').checked=true;
+  el('scenario').value='normal';el('retry').checked=false;
+  el('ring').value='45';el('limit').value='5';setDate(sim.now+120000);
+  el('envelope').open=false;
+}
+function timing(){
+  const minutes=Number(el('limit').value);
+  return {when:new Date(el('when').value).getTime(),ring:Number(el('ring').value),
+    limit:Number.isInteger(minutes)?minutes*60:NaN,retry:el('retry').checked};
+}
+function book(now=false){
+  const values=timing();
+  if(now)values.when=sim.now;
+  sim.arm({...values,recipient:'iphone',locale:lang,scenario:el('scenario').value,
+    purpose:el('purpose').value,aiFirst:el('first').checked});
+}
+function restore(){
+  editing=false;setDate(sim.when);el('ring').value=String(sim.job.ring);
+  el('limit').value=String(sim.job.limit/60);el('retry').checked=sim.job.retry;
+}
+function action(id,callback){
+  el(id).onclick=()=>{
+    issue(null);
+    const before=sim.phase;
+    try{callback();}catch(err){issue(err);}
+    if(['armed','retry','calling','connected'].includes(before)&&sim.deadline===null&&
+        new Date(el('when').value).getTime()<sim.now+30000)setDate(sim.now+120000);
+    render();
+    if(window.matchMedia('(max-width: 880px)').matches&&el('error').hidden){
+      const target=editing||id==='reset'?'.setup':'.dashboard';
+      if(['schedule','immediate','edit','discard','save','reset','demo'].includes(id))
+        document.querySelector(target).scrollIntoView({block:'start'});
+    }
+  };
+}
+function jump(){sim.advance(sim.deadline-sim.now);}
+function demo(){
+  // A fixed demonstration never consumes or replaces the user's form.
+  const s=new MuseSimulation(sim.now);
+  s.arm({when:s.now+120000,locale:lang,recipient:'iphone',purpose:t(...sample),aiFirst:true,ring:45,limit:300,retry:false});
+  sim=s;
+  const steps=[()=>s.advance(120000),()=>{s.advance(5000);s.answer();},()=>{s.advance(3000);s.reply();},()=>{s.advance(9000);s.hangup();}];
+  const next=()=>{
+    if(sim!==s||timer===null)return;
+    steps.shift()();
+    timer=steps.length?setTimeout(next,steps.length===1?2400:1600):null;
+    if(timer===null)setDate(s.now+120000);
+    render();
+  };
+  timer=setTimeout(next,1250);
+}
+action('lang',()=>{
+  const prior=t(...sample);
+  lang=lang==='ja'?'en':'ja';
+  document.documentElement.lang=lang;
+  for(const [node,ja,en] of labels)node.textContent=t(ja,en);
+  el('lang').textContent=t('English','日本語');el('lang').lang=t('en','ja');
+  if(sim.deadline===null&&el('purpose').value===prior)el('purpose').value=t(...sample);
+});
+action('reset',reset);
+action('soon',()=>setDate(sim.now+120000));
+action('schedule',()=>book());
+action('immediate',()=>book(true));
+action('edit',()=>{editing=true;});
+action('save',()=>{sim.edit(timing());editing=false;});
+action('discard',restore);
+action('step',()=>sim.advance(5000));
+action('jump',jump);
+action('answer',()=>sim.answer());
+action('reply',()=>sim.reply());
+action('ignore',jump);
+action('end',()=>sim.hangup());
+action('stop',()=>{
+  if(editing)restore();
+  clearTimeout(timer);timer=null;sim.stop();
+});
+action('demo',demo);
+el('purpose').oninput=()=>{issue(null);fieldState();};
+reset();render();
+
+return {};
+})();
+</script>
+</body>
+</html>

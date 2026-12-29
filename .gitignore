@@ -1,0 +1,6 @@
+build/
+*.user
+*.log
+*.exe
+!AsaCall.exe
+!branding/relay.ico
