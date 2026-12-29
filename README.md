@@ -6,6 +6,10 @@
 
 **公開プレビュー 0.6.5-preview1** — PC上のAI音声通話を、Linphoneを通じて自分のiPhoneへつなぐWindows用の試作ツール。今すぐの発信、時刻予約、任意の通話目的を設定できます。AI各社や電話サービスの公式製品ではありません。
 
+**対象：VoIP（Linphone・本人用SIPアカウント）経由の音声通話ブリッジ。一般の電話回線（PSTN）や携帯電話番号への発信・着信サービスではありません。**
+
+初回設定の手順は、ZIPを展開して `Guide.html` をブラウザで開いてください（GitHub上ではHTMLのソースが表示されます）。
+
 ## 確認できていること
 
 | 機能 | 状態 |
@@ -41,6 +45,11 @@
 | AI → iPhone | AIタブ → 拡張出力 Voicemeeter AUX Input → B2のみ → Linphone PCマイク Voicemeeter Out B2 |
 
 PCは起動したまま、専用Chrome・AIの会話・Linphone・補助ツール・Voicemeeterを閉じないでください。すでに動いている旧版の予約・中継と併用しないでください。署名なしの個人制作プレビューです。Windowsやブラウザの警告、保護設定を無効化しないでください。詳細は[Guide.html](Guide.html)。
+
+## 関連ツール
+
+- [三つ窓の雑談室 Simple](https://github.com/kensigo1-boop/sora-voice-room-simple)：ブラウザーのタブ間音声中継・追加ドライバー不要。
+- [音の渡し舟 Lab](https://github.com/kensigo1-boop/otono-watashibune-lab)：仮想マイクへの音声送信・複数AIの会話を試すツール。
 
 ## ソース・試験・ライセンス
 

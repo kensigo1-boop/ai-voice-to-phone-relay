@@ -6,6 +6,10 @@
 
 **Public preview 0.6.5-preview1** — a Windows prototype that relays an AI voice conversation on your PC to your own iPhone through Linphone. Start an immediate call or schedule a call, optionally with a purpose. This is an independent personal project, not an official product of any AI or phone service.
 
+**Scope: VoIP audio relay via Linphone and your own SIP accounts. This is not a public switched telephone network (PSTN) service and cannot dial or receive ordinary landline or mobile telephone numbers.**
+
+For setup, extract the ZIP and open `Guide.html` in your browser. GitHub displays the HTML source rather than the rendered guide.
+
 ## Tested scope
 
 | Feature | Status |
@@ -41,6 +45,11 @@ Third-party applications, drivers and accounts are not bundled. Use official ins
 | AI to iPhone | AI tab → extension output Voicemeeter AUX Input → B2 only → Linphone PC microphone Voicemeeter Out B2 |
 
 Keep the PC awake, the selected AI tab, dedicated Chrome, Linphone, helper and Voicemeeter running. Do not run another version or relay at the same time. This is an unsigned personal preview; do not disable security protection or bypass warnings.
+
+## Related projects
+
+- [Sora Voice Room Simple](https://github.com/kensigo1-boop/sora-voice-room-simple): tab-to-tab voice relay without an additional audio driver.
+- [Otono Watashibune Lab](https://github.com/kensigo1-boop/otono-watashibune-lab): virtual microphone output and multi-AI voice conversation experiments.
 
 ## Source, testing and licence
 
